@@ -1,0 +1,26 @@
+# 元数据说明：运行时是 Node.js（≥20），没有 Python 包；这个 pyproject 只是按仓库骨架
+# 统一写的元数据（yzz-dsh 里每个项目一份），不参与构建。
+[project]
+name = "doubao-work-gateway"
+version = "1.0.0"
+description = "本地 OpenAI 兼容网关：把豆包工作（Doubao Work）客户端登录的账号接成 /v1 API"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "yzz103" }]
+keywords = ["doubao", "doubao-work", "openai-compatible", "gateway", "llm"]
+classifiers = [
+    "Programming Language :: JavaScript",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Internet :: Proxy Servers",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/yzz103/yzz-dsh/tree/main/doubao-work-gateway"
+
+[tool.doubao-work-gateway]
+runtime = "node>=20"
+entrypoint = "gateway.mjs"
