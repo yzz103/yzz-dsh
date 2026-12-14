@@ -7,6 +7,7 @@ DSH（DeepSeek Harness）相关的自用小工具合集。**一个仓库装多�
 |---|---|---|---|
 | [agnes2api](agnes2api/) | Agnes AI 生图的多账号本地网关：OpenAI 兼容 API + 管理台 + MCP 工具 | Python 3.9+（纯标准库） | 34 项 |
 | [github-mcp](github-mcp/) | 给 MCP 客户端用的 GitHub 连接器：建仓库、批量推文件、读文件、看配额 | Python 3.9+（纯标准库） | 37 项 |
+| [doubao-work-gateway](doubao-work-gateway/) | 把「豆包工作」客户端登录的账号接成 OpenAI 兼容网关（`/v1/chat/completions`、`/v1/responses`） | Node.js ≥ 20（零依赖） | 7 + 4 项 |
 
 ## 目录结构
 
@@ -17,7 +18,7 @@ yzz-dsh/
 ├─ .gitignore           全仓库通用忽略规则
 ├─ agnes2api/           项目一：Agnes 生图网关
 │  ├─ README.md         能力、部署、接口、配置
-│  ├─ CHANGELOG.md      版本历史（1.0.0 → 1.4.0）
+│  ├─ CHANGELOG.md      版本历史（1.0.0 → 1.4.1）
 │  ├─ pyproject.toml    PEP 621 元数据 + 命令行入口
 │  ├─ agnes2api.py      网关主程序
 │  ├─ mcp_agnes.py      生图 MCP 连接器
@@ -25,18 +26,25 @@ yzz-dsh/
 │  ├─ install_mcp_config.py  把 MCP 条目写进 DSH profile
 │  ├─ tests/            离线回归测试（假上游，不联网、不花钱）
 │  └─ release/          发行包模板（启动脚本、使用说明）
-└─ github-mcp/          项目二：GitHub 连接器
+├─ github-mcp/          项目二：GitHub 连接器
+│  ├─ README.md
+│  ├─ CHANGELOG.md      版本历史（1.0.0 → 1.0.4）
+│  ├─ pyproject.toml
+│  ├─ mcp_github.py     MCP 服务（5 个工具）
+│  ├─ install_mcp_config.py
+│  └─ tests/            离线回归测试（假 GitHub，不联网）
+└─ doubao-work-gateway/ 项目三：豆包工作网关（Node）
    ├─ README.md
-   ├─ CHANGELOG.md      版本历史（1.0.0 → 1.0.4）
-   ├─ pyproject.toml
-   ├─ mcp_github.py     MCP 服务（5 个工具）
-   ├─ install_mcp_config.py
-   └─ tests/            离线回归测试（假 GitHub，不联网）
+   ├─ CHANGELOG.md
+   ├─ gateway.mjs       网关主程序（HTTP 路由 / 账号保管库 / CLI）
+   ├─ desktop-lenient.mjs
+   ├─ lib/              vendored 自 miaocell/magpie-doubao-work-auth（MIT）
+   └─ tests/            离线回归测试（node:test + Python 包装）
 ```
 
 ## 快速开始
 
-两个项目都**零第三方依赖**，装个 Python 3.9+ 就能跑。
+三个项目都**零第三方依赖**：前两个装个 Python 3.9+ 就能跑，第三个要 Node.js ≥ 20。
 
 ```bash
 # 项目一：起本地生图网关（127.0.0.1:7871，OpenAI 兼容）
@@ -44,6 +52,9 @@ cd agnes2api && python agnes2api.py serve
 
 # 项目二：把 GitHub 连接器接进 MCP 客户端（或直接用提供的 JSON 片段）
 cd github-mcp && python mcp_github.py
+
+# 项目三：豆包工作网关（先导入本机豆包客户端登录态，再起服务 127.0.0.1:7865/v1）
+cd doubao-work-gateway && node gateway.mjs login-desktop && node gateway.mjs start
 ```
 
 自测（**都不联网、不花钱、不动真实账号**）：
@@ -51,6 +62,7 @@ cd github-mcp && python mcp_github.py
 ```bash
 cd agnes2api  && python tests/test_gateway.py       # 34 项
 cd github-mcp && python tests/test_mcp_github.py    # 37 项
+cd doubao-work-gateway && node --test tests/gateway.test.mjs && python tests/test_gateway.py   # 7 + 4 项
 ```
 
 ## 关于 agnes2api
@@ -75,6 +87,18 @@ cd github-mcp && python tests/test_mcp_github.py    # 37 项
 `github_create_repo` / `github_get_file` / `github_list_repos`。
 
 详见 [github-mcp/README.md](github-mcp/README.md)。
+
+## 关于 doubao-work-gateway
+
+把本机**豆包工作**（Doubao Work）客户端登录的账号接成一个**本地 OpenAI 兼容网关**
+（`http://127.0.0.1:7865/v1`）：`/v1/models`、`/v1/chat/completions`（流式 + tools）、
+`/v1/responses`。登录态从本机客户端读（DPAPI 解密）或粘贴 Cookie，保管库加密存储，多账号轮转。
+底层协议实现 vendored 自 [miaocell/magpie-doubao-work-auth](https://github.com/miaocell/magpie-doubao-work-auth)（MIT）。
+
+已知边界：豆包工作没有原生 function calling（走文本信封）；**同一账号串行**；
+`cached_tokens` 为本地估算。
+
+详见 [doubao-work-gateway/README.md](doubao-work-gateway/README.md)。
 
 ## 约定
 
